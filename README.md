@@ -70,6 +70,8 @@ Por subtipo (é aqui que o resultado fica legível):
 
 ## Arquitetura
 
+[Guia de estudo em português](docs/COMO-FUNCIONA.md) · [Study guide in English](docs/HOW-IT-WORKS.md)
+
 ```
 API PNCP (pública, sem chave)
    │  ingest paginado, com throttle e retry
