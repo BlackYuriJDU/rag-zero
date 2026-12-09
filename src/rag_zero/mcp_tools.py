@@ -87,10 +87,7 @@ def buscar(
             "query": query,
             "mode": mode,
             "count": len(hits),
-            "hits": [
-                hit.to_dict(rank=rank)
-                for rank, hit in enumerate(hits, start=1)
-            ],
+            "hits": [hit.to_dict(rank=rank) for rank, hit in enumerate(hits, start=1)],
             "corpus": db.corpus_info(conn),
         }
     finally:
