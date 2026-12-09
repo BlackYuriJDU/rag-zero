@@ -1,13 +1,13 @@
-"""Provider ``exec`` do promptfoo: lê o prompt no stdin e devolve o JSON do RAG Zero.
+"""Custom-script provider for promptfoo: accepts the rendered prompt in argv[1].
 
-Configuração típica em ``rag-zero.yaml``::
+Configuration in ``rag-zero.yaml``::
 
     providers:
-      - id: exec
-        config:
-          command: "python integrations/promptfoo/ask.py"
+      - "exec:python integrations/promptfoo/ask.py"
 
-Se a CLI não estiver no PATH, defina ``RAG_ZERO_CMD`` (ex.: ``uv run rag-zero``).
+The script emits the RAG Zero JSON response on stdout. Execution failures exit
+non-zero and write diagnostics to stderr, so a broken CLI cannot become a
+successful product refusal.
 """
 
 from __future__ import annotations
@@ -23,20 +23,14 @@ def main() -> None:
     if hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(encoding="utf-8")
 
-    prompt = sys.stdin.read().strip()
+    if len(sys.argv) < 2:
+        print("promptfoo did not pass a prompt in argv[1]", file=sys.stderr)
+        raise SystemExit(2)
+
+    prompt = sys.argv[1].strip()
     if not prompt:
-        print(
-            json.dumps(
-                {
-                    "schema_version": "1",
-                    "refused": True,
-                    "reason": "empty_prompt",
-                    "citations": [],
-                    "text": "",
-                }
-            )
-        )
-        return
+        print("promptfoo passed an empty prompt", file=sys.stderr)
+        raise SystemExit(2)
 
     command = shlex.split(os.environ.get("RAG_ZERO_CMD", "rag-zero"))
     proc = subprocess.run(
@@ -46,20 +40,20 @@ def main() -> None:
         check=False,
     )
     if proc.returncode != 0:
-        print(
-            json.dumps(
-                {
-                    "schema_version": "1",
-                    "refused": True,
-                    "reason": "cli_error",
-                    "citations": [],
-                    "text": proc.stderr.strip(),
-                },
-                ensure_ascii=False,
-            )
-        )
-        return
-    print(proc.stdout.strip())
+        detail = proc.stderr.strip() or f"rag-zero exited with status {proc.returncode}"
+        print(detail, file=sys.stderr)
+        raise SystemExit(proc.returncode or 1)
+
+    try:
+        payload = json.loads(proc.stdout)
+    except json.JSONDecodeError as exc:
+        print(f"rag-zero returned invalid JSON: {exc}", file=sys.stderr)
+        raise SystemExit(1) from exc
+    if not isinstance(payload, dict):
+        print("rag-zero JSON response must be an object", file=sys.stderr)
+        raise SystemExit(1)
+
+    print(json.dumps(payload, ensure_ascii=False))
 
 
 if __name__ == "__main__":
