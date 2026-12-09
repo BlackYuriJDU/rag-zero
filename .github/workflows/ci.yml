@@ -19,8 +19,6 @@ jobs:
           enable-cache: true
           python-version: ${{ matrix.python-version }}
       - run: uv sync --dev
-      - name: TEMP Ruff import preview
-        run: uv run ruff check --select I --fix --diff src/rag_zero/mcp_tools.py || true
       - run: uv run ruff check .
       - run: uv run ruff format --check .
       - run: uv run pytest
