@@ -12,7 +12,6 @@ from rag_zero import db, retrieval
 from rag_zero.answer import answer_question
 from rag_zero.embeddings import Embedder
 
-
 _DENSE_EMBEDDER: Embedder | None = None
 _DENSE_EMBEDDER_LOCK = Lock()
 _CONTRATACAO_PUBLIC_FIELDS = (
