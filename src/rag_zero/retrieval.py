@@ -43,9 +43,13 @@ class SearchHit:
     dense: float | None = None
     ranks: dict[str, int] = field(default_factory=dict)
 
-    def to_dict(self) -> dict[str, object]:
-        """Contrato JSON estável (schema 1) para CLI, MCP e adaptadores."""
-        return {
+    def to_dict(self, *, rank: int | None = None) -> dict[str, object]:
+        """Contrato JSON estável (schema 1) para CLI, MCP e adaptadores.
+
+        ``rank`` é a posição final, após deduplicação/fusão; ``ranks`` preserva
+        as posições independentes de cada retriever.
+        """
+        payload = {
             "chunk_id": self.chunk_id,
             "numero_controle_pncp": self.numero_controle_pncp,
             "secao": self.secao,
@@ -64,6 +68,9 @@ class SearchHit:
             "modalidade": self.modalidade,
             "link": self.link,
         }
+        if rank is not None:
+            payload["rank"] = rank
+        return payload
 
 
 class EmbeddingStore:
