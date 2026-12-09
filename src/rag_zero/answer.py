@@ -110,10 +110,7 @@ class Answer:
             "confidence": float(self.confidence),
             "latency_ms": round(float(self.latency_ms), 3),
             "citations": [citation.to_dict() for citation in self.citations],
-            "hits": [
-                hit.to_dict(rank=rank)
-                for rank, hit in enumerate(self.hits, start=1)
-            ],
+            "hits": [hit.to_dict(rank=rank) for rank, hit in enumerate(self.hits, start=1)],
         }
 
 
