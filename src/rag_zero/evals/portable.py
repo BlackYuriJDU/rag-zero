@@ -48,16 +48,21 @@ class PortableReport:
 def evaluate_retriever(
     retriever: Retriever, items: list[GoldenItem], *, k: int = 10
 ) -> PortableReport:
-    """Mede recall/MRR/recusa de um retriever externo no mesmo golden set.
+    """Mede retrieval e recusa sem misturar tipos de item.
 
-    ``sem_resposta`` é tratado como "recusar = retornar lista vazia". É um proxy
-    honesto para retrieval: um retriever que devolve documentos para uma pergunta
-    impossível está sinalizando evidência onde não há.
+    As métricas principais de recall/MRR usam apenas itens ``retrieval``, para
+    continuar comparáveis ao runner nativo. Itens ``estrutural`` (lookup) têm
+    métricas próprias. ``sem_resposta`` mede recusa como lista vazia.
     """
     buckets: dict[str, dict[str, list[float]]] = defaultdict(
         lambda: {"recall": [], "mrr": [], "refusal": []}
     )
     counts: dict[str, int] = defaultdict(int)
+    retrieval_recalls: list[float] = []
+    retrieval_mrrs: list[float] = []
+    structural_recalls: list[float] = []
+    structural_mrrs: list[float] = []
+    refusals: list[float] = []
 
     for item in items:
         retrieved = [str(doc_id) for doc_id in retriever.retrieve(item.pergunta, k)]
@@ -65,12 +70,23 @@ def evaluate_retriever(
         counts[slice_name] += 1
 
         if item.tipo == "sem_resposta":
-            buckets[slice_name]["refusal"].append(1.0 if not retrieved else 0.0)
+            outcome = 1.0 if not retrieved else 0.0
+            buckets[slice_name]["refusal"].append(outcome)
+            refusals.append(outcome)
             continue
 
         expected = [str(fonte["numero_controle_pncp"]) for fonte in item.fontes_esperadas]
-        buckets[slice_name]["recall"].append(recall_at_k(retrieved, expected, k))
-        buckets[slice_name]["mrr"].append(reciprocal_rank(retrieved, expected, k))
+        recall = recall_at_k(retrieved, expected, k)
+        mrr = reciprocal_rank(retrieved, expected, k)
+        buckets[slice_name]["recall"].append(recall)
+        buckets[slice_name]["mrr"].append(mrr)
+
+        if item.tipo == "retrieval":
+            retrieval_recalls.append(recall)
+            retrieval_mrrs.append(mrr)
+        elif item.tipo == "estrutural":
+            structural_recalls.append(recall)
+            structural_mrrs.append(mrr)
 
     by_slice: dict[str, dict[str, object]] = {}
     for name, values in buckets.items():
@@ -81,16 +97,20 @@ def evaluate_retriever(
             "refusal_accuracy": mean(values["refusal"]),
         }
 
-    recalls = [value for values in buckets.values() for value in values["recall"]]
-    mrrs = [value for values in buckets.values() for value in values["mrr"]]
-    refusals = [value for values in buckets.values() for value in values["refusal"]]
-
     return PortableReport(
         k=k,
-        counts={"items": len(items), **dict(counts)},
+        counts={
+            "items": len(items),
+            "retrieval_items": len(retrieval_recalls),
+            "structural_items": len(structural_recalls),
+            "unanswerable_items": len(refusals),
+            **dict(counts),
+        },
         metrics={
-            f"recall@{k}": mean(recalls),
-            f"mrr@{k}": mean(mrrs),
+            f"recall@{k}": mean(retrieval_recalls),
+            f"mrr@{k}": mean(retrieval_mrrs),
+            f"structural_recall@{k}": mean(structural_recalls),
+            f"structural_mrr@{k}": mean(structural_mrrs),
             "refusal_accuracy": mean(refusals),
         },
         by_slice=by_slice,
