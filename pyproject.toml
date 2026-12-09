@@ -90,6 +90,7 @@ extend-exclude = [
     "tests/test_mcp_tools.py",
     "tests/test_portable_eval.py",
     "tests/test_cli_json.py",
+    "tests/test_ruff_diff.py",
 ]
 
 [tool.ruff.lint]
