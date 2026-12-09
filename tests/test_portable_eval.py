@@ -88,7 +88,6 @@ def test_neutral_jsonl_roundtrip(tmp_path) -> None:
     assert loaded[2].tipo == "estrutural"
 
 
-
 def test_answer_only_converters_reject_unanswerable_items() -> None:
     item = {
         "query": "pergunta sem resposta",
