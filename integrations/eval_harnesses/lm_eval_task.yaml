@@ -1,0 +1,18 @@
+task: rag_zero_pt
+dataset_path: json
+dataset_kwargs:
+  data_files:
+    test: rag_zero_lm_eval.jsonl
+test_split: test
+output_type: generate_until
+doc_to_text: "{{query}}"
+doc_to_target: "{{answer}}"
+generation_kwargs:
+  until:
+    - "\n"
+metric_list:
+  - metric: exact_match
+    aggregation: mean
+    higher_is_better: true
+metadata:
+  version: 1
