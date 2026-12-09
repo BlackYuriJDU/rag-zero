@@ -1,3 +1,5 @@
+basePath: ../..
+
 description: Regressão do RAG Zero no promptfoo (citação e recusa)
 
 prompts:
