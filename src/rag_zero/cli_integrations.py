@@ -21,8 +21,7 @@ def register(app: typer.Typer, evals_app: typer.Typer, console: Console) -> None
             from rag_zero.mcp_server import main as run_mcp
         except ImportError as exc:
             console.print(
-                "[red]Servidor MCP indisponível. Instale com "
-                "`uv sync --extra mcp`.[/red]"
+                "[red]Servidor MCP indisponível. Instale com `uv sync --extra mcp`.[/red]"
             )
             raise typer.Exit(code=1) from exc
         run_mcp()

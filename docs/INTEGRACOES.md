@@ -37,8 +37,7 @@ Zero — usa o protocolo mínimo:
 
 ```python
 class MeuRetriever:
-    def retrieve(self, query: str, k: int) -> list[str]:
-        ...
+    def retrieve(self, query: str, k: int) -> list[str]: ...
 ```
 
 ```bash
