@@ -1,3 +1,4 @@
+successfully downloaded text file (SHA: 5fa0104bb0f8aecc07e79efd3924a77d64246e7b)
 [project]
 name = "rag-zero"
 version = "0.1.0"
@@ -77,6 +78,7 @@ target-version = "py311"
 # nem testados no CI principal; ficam fora do lint/format para não acoplar o
 # projeto às versões dessas bibliotecas.
 extend-exclude = ["**/*.py"]
+force-exclude = true
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "UP", "B"]
