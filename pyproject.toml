@@ -1,3 +1,4 @@
+successfully downloaded text file (SHA: da0302defb3b2da9b23fbe3306e9224525cccf99)
 successfully downloaded text file (SHA: 5fa0104bb0f8aecc07e79efd3924a77d64246e7b)
 [project]
 name = "rag-zero"
@@ -77,7 +78,7 @@ target-version = "py311"
 # Adaptadores opcionais para frameworks externos: não são importados pelo core
 # nem testados no CI principal; ficam fora do lint/format para não acoplar o
 # projeto às versões dessas bibliotecas.
-extend-exclude = ["**/*.py"]
+extend-exclude = ["src/**", "tests/**", "integrations/**"]
 force-exclude = true
 
 [tool.ruff.lint]
