@@ -36,6 +36,7 @@ def test_ask_json_has_stable_contract(tmp_path) -> None:
     assert payload["refused"] is False
     assert payload["mode"] == "bm25"
     assert payload["citations"][0]["numero_controle_pncp"] == NUMERO
+    assert payload["hits"][0]["rank"] == 1
     assert payload["corpus"]["contratacoes"] == 1
 
 
@@ -46,6 +47,7 @@ def test_search_json_lists_hits(tmp_path) -> None:
     payload = json.loads(result.stdout)
     assert payload["count"] >= 1
     assert payload["hits"][0]["numero_controle_pncp"] == NUMERO
+    assert payload["hits"][0]["rank"] == 1
 
 
 def test_status_json_reports_corpus(tmp_path) -> None:
@@ -55,3 +57,17 @@ def test_status_json_reports_corpus(tmp_path) -> None:
     payload = json.loads(result.stdout)
     assert payload["contratacoes"] == 1
     assert payload["chunks"] == 1
+
+
+
+def test_ask_json_lookup_does_not_claim_retrieval_mode(tmp_path) -> None:
+    path = _seed(tmp_path)
+    result = CliRunner().invoke(
+        app,
+        ["ask", NUMERO, "--db-path", str(path), "--json"],
+    )
+    assert result.exit_code == 0, result.output
+    payload = json.loads(result.stdout)
+    assert payload["refused"] is False
+    assert payload["mode"] is None
+    assert payload["hits"] == []
