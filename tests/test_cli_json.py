@@ -27,7 +27,8 @@ def _seed(tmp_path) -> Path:
 def test_ask_json_has_stable_contract(tmp_path) -> None:
     path = _seed(tmp_path)
     result = CliRunner().invoke(
-        app, ["ask", "merenda escolar", "--db-path", str(path), "--json"]
+        app,
+        ["ask", "merenda escolar", "--db-path", str(path), "--json"],
     )
     assert result.exit_code == 0, result.output
     payload = json.loads(result.stdout)

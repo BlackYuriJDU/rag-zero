@@ -51,7 +51,9 @@ def _items() -> list[GoldenItem]:
 
 def test_evaluate_retriever_metrics() -> None:
     report = evaluate_retriever(
-        FakeRetriever({"merenda": ["A"], "transporte": ["B"]}), _items(), k=2
+        FakeRetriever({"merenda": ["A"], "transporte": ["B"]}),
+        _items(),
+        k=2,
     )
     assert report.counts["items"] == 3
     assert report.metrics["recall@2"] == 1.0

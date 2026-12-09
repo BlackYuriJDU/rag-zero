@@ -68,9 +68,7 @@ def evaluate_retriever(
             buckets[slice_name]["refusal"].append(1.0 if not retrieved else 0.0)
             continue
 
-        expected = [
-            str(fonte["numero_controle_pncp"]) for fonte in item.fontes_esperadas
-        ]
+        expected = [str(fonte["numero_controle_pncp"]) for fonte in item.fontes_esperadas]
         buckets[slice_name]["recall"].append(recall_at_k(retrieved, expected, k))
         buckets[slice_name]["mrr"].append(reciprocal_rank(retrieved, expected, k))
 
@@ -104,9 +102,7 @@ def to_neutral(item: GoldenItem) -> dict[str, object]:
     return {
         "id": item.id,
         "query": item.pergunta,
-        "relevant_ids": [
-            fonte["numero_controle_pncp"] for fonte in item.fontes_esperadas
-        ],
+        "relevant_ids": [fonte["numero_controle_pncp"] for fonte in item.fontes_esperadas],
         "answer": item.resposta_esperada,
         "type": item.tipo,
         "slice": item.subtipo or item.tipo,
