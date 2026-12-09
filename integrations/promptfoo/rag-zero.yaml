@@ -4,9 +4,7 @@ prompts:
   - "{{query}}"
 
 providers:
-  - id: exec
-    config:
-      command: "python integrations/promptfoo/ask.py"
+  - "exec:python integrations/promptfoo/ask.py"
 
 tests:
   - vars:
