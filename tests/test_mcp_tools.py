@@ -56,7 +56,6 @@ def test_obter_contratacao(tmp_path) -> None:
     assert mcp_tools.obter_contratacao("00000000000000-1-000000/2031", db_path) is None
 
 
-
 def test_responder_lookup_does_not_claim_retrieval_mode(tmp_path) -> None:
     db_path = _seed(tmp_path)
     payload = mcp_tools.responder(NUMERO, db_path=db_path)
