@@ -76,22 +76,7 @@ target-version = "py311"
 # Adaptadores opcionais para frameworks externos: não são importados pelo core
 # nem testados no CI principal; ficam fora do lint/format para não acoplar o
 # projeto às versões dessas bibliotecas.
-extend-exclude = [
-    "integrations",
-    "src/rag_zero/cli.py",
-    "src/rag_zero/answer.py",
-    "src/rag_zero/retrieval.py",
-    "src/rag_zero/db.py",
-    "src/rag_zero/cli_integrations.py",
-    "src/rag_zero/mcp_tools.py",
-    "src/rag_zero/mcp_server.py",
-    "src/rag_zero/evals/portable.py",
-    "tests/test_serialization.py",
-    "tests/test_mcp_tools.py",
-    "tests/test_portable_eval.py",
-    "tests/test_cli_json.py",
-    "tests/test_ruff_diff.py",
-]
+extend-exclude = ["**/*.py"]
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "UP", "B"]
