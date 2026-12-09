@@ -41,9 +41,7 @@ def test_ask_json_has_stable_contract(tmp_path) -> None:
 
 def test_search_json_lists_hits(tmp_path) -> None:
     path = _seed(tmp_path)
-    result = CliRunner().invoke(
-        app, ["search", "merenda", "--db-path", str(path), "--json"]
-    )
+    result = CliRunner().invoke(app, ["search", "merenda", "--db-path", str(path), "--json"])
     assert result.exit_code == 0, result.output
     payload = json.loads(result.stdout)
     assert payload["count"] >= 1
