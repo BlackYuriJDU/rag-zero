@@ -39,20 +39,21 @@ def rag_zero_solver():
         )
         if proc.returncode != 0:
             payload = {
-                "refused": True,
-                "reason": "cli_error",
-                "citations": [],
-                "text": proc.stderr.strip(),
+                "execution_error": True,
+                "error_type": "cli_error",
+                "message": proc.stderr.strip()
+                or f"rag-zero exited with status {proc.returncode}",
             }
         else:
             try:
                 payload = json.loads(proc.stdout)
-            except json.JSONDecodeError:
+                if not isinstance(payload, dict):
+                    raise ValueError("JSON response must be an object")
+            except (json.JSONDecodeError, ValueError) as exc:
                 payload = {
-                    "refused": True,
-                    "reason": "invalid_json",
-                    "citations": [],
-                    "text": proc.stdout.strip(),
+                    "execution_error": True,
+                    "error_type": "invalid_json",
+                    "message": str(exc),
                 }
         state.metadata["rag_zero"] = payload
         state.output.completion = str(payload.get("text", ""))
@@ -65,6 +66,16 @@ def rag_zero_solver():
 def rag_zero_scorer():
     async def score(state: TaskState, target: Target) -> Score:
         payload = state.metadata.get("rag_zero", {})
+        if payload.get("execution_error"):
+            return Score(
+                value=0.0,
+                answer=state.output.completion,
+                explanation=(
+                    f"execution_error={payload.get('error_type')}; "
+                    f"message={payload.get('message')}"
+                ),
+            )
+
         if state.metadata.get("tipo") == "sem_resposta":
             refused = bool(payload.get("refused"))
             return Score(
