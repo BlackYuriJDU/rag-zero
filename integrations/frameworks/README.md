@@ -21,6 +21,19 @@ Os adaptadores não são importados pelo core; versões de terceiros podem exigi
 ajustes. O contrato de citação (`numero_controle_pncp` + `link`) é preservado nos
 metadados de cada documento.
 
+### Execução assíncrona e SQLite
+
+Haystack `AsyncPipeline` e o `ainvoke` herdado do LangChain podem executar o
+retriever síncrono em uma thread de worker. Os adaptadores detectam essa troca:
+na thread que criou o retriever, reutilizam a conexão recebida; em uma thread de
+worker, abrem uma conexão SQLite curta para o mesmo arquivo e a fecham ao final
+da chamada.
+
+Para chamadas assíncronas, use um banco SQLite em arquivo. Uma conexão
+`:memory:` existe apenas na thread que a criou e, por isso, o adapter gera um
+erro explícito quando o framework tenta despachar a consulta para outra thread.
+
+
 ## Exemplo de retriever externo
 
 `external_example.py` implementa o protocolo mínimo usando o próprio BM25 do RAG
