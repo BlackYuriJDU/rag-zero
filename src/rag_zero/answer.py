@@ -93,6 +93,7 @@ class Answer:
     confidence: float = 0.0
     latency_ms: float = 0.0
     hits: list[SearchHit] = field(default_factory=list)
+    retrieval_used: bool = False
 
     def to_dict(self, *, mode: str | None = None) -> dict[str, object]:
         """Contrato JSON estável (schema 1).
@@ -102,14 +103,17 @@ class Answer:
         """
         return {
             "schema_version": "1",
-            "mode": mode,
+            "mode": mode if self.retrieval_used else None,
             "text": self.text,
             "refused": self.refused,
             "reason": self.reason,
             "confidence": float(self.confidence),
             "latency_ms": round(float(self.latency_ms), 3),
             "citations": [citation.to_dict() for citation in self.citations],
-            "hits": [hit.to_dict() for hit in self.hits],
+            "hits": [
+                hit.to_dict(rank=rank)
+                for rank, hit in enumerate(self.hits, start=1)
+            ],
         }
 
 
@@ -243,6 +247,7 @@ def answer_question(
             reason="sem_resultados",
             confidence=coverage,
             latency_ms=(time.perf_counter() - started) * 1000,
+            retrieval_used=True,
         )
     best = hits[0]
     if mode in {"dense", "hybrid"} and best.dense is not None:
@@ -256,6 +261,7 @@ def answer_question(
                 reason="similaridade_baixa",
                 confidence=best.dense,
                 latency_ms=(time.perf_counter() - started) * 1000,
+                retrieval_used=True,
             )
 
     # 5) Resposta extrativa.
@@ -294,4 +300,5 @@ def answer_question(
         confidence=coverage,
         latency_ms=(time.perf_counter() - started) * 1000,
         hits=hits,
+        retrieval_used=True,
     )
