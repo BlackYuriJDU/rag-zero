@@ -2,6 +2,9 @@
 
 from __future__ import annotations
 
+import pytest
+
+from integrations.eval_harnesses.convert import lm_eval, openai_evals
 from rag_zero.evals.golden import GoldenItem
 from rag_zero.evals.portable import (
     evaluate_retriever,
@@ -39,6 +42,14 @@ def _items() -> list[GoldenItem]:
             subtipo="verbatim",
         ),
         GoldenItem(
+            id="s1",
+            tipo="estrutural",
+            pergunta="consulta por identificador",
+            resposta_esperada="C",
+            fontes_esperadas=[{"numero_controle_pncp": "C"}],
+            subtipo="lookup",
+        ),
+        GoldenItem(
             id="u1",
             tipo="sem_resposta",
             pergunta="submarino",
@@ -55,9 +66,14 @@ def test_evaluate_retriever_metrics() -> None:
         _items(),
         k=2,
     )
-    assert report.counts["items"] == 3
+    assert report.counts["items"] == 4
+    assert report.counts["retrieval_items"] == 2
+    assert report.counts["structural_items"] == 1
+    assert report.counts["unanswerable_items"] == 1
     assert report.metrics["recall@2"] == 1.0
     assert report.metrics["mrr@2"] == 1.0
+    assert report.metrics["structural_recall@2"] == 0.0
+    assert report.metrics["structural_mrr@2"] == 0.0
     assert report.metrics["refusal_accuracy"] == 1.0
     assert report.by_slice["verbatim"]["n"] == 2
 
@@ -69,3 +85,17 @@ def test_neutral_jsonl_roundtrip(tmp_path) -> None:
     assert loaded[0].fontes_esperadas[0]["numero_controle_pncp"] == "A"
     assert to_neutral(loaded[0])["query"] == "merenda"
     assert from_neutral(to_neutral(loaded[1])).pergunta == "transporte"
+
+
+
+def test_answer_only_converters_reject_unanswerable_items() -> None:
+    item = {
+        "query": "pergunta sem resposta",
+        "type": "sem_resposta",
+        "answer": None,
+        "relevant_ids": [],
+    }
+    with pytest.raises(ValueError, match="refusal-aware"):
+        openai_evals(item)
+    with pytest.raises(ValueError, match="refusal-aware"):
+        lm_eval(item)
