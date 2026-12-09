@@ -25,7 +25,16 @@ from collections.abc import Callable
 from pathlib import Path
 
 
+def _require_answerable(item: dict) -> None:
+    if item.get("type") == "sem_resposta":
+        raise ValueError(
+            "sem_resposta items need a refusal-aware scorer and cannot be exported "
+            "to answer-only evaluation formats"
+        )
+
+
 def openai_evals(item: dict) -> dict:
+    _require_answerable(item)
     ideal = item.get("answer") or (item.get("relevant_ids") or [""])[0]
     return {
         "input": [{"role": "user", "content": item["query"]}],
@@ -34,6 +43,7 @@ def openai_evals(item: dict) -> dict:
 
 
 def lm_eval(item: dict) -> dict:
+    _require_answerable(item)
     return {
         "query": item["query"],
         "answer": item.get("answer") or "",
@@ -59,12 +69,21 @@ def main() -> None:
     target = Path(args.output)
     target.parent.mkdir(parents=True, exist_ok=True)
 
+    skipped_unanswerable = 0
     with source.open(encoding="utf-8") as src, target.open("w", encoding="utf-8") as dst:
         for line in src:
-            if line.strip():
-                dst.write(json.dumps(converter(json.loads(line)), ensure_ascii=False) + "\n")
+            if not line.strip():
+                continue
+            item = json.loads(line)
+            if item.get("type") == "sem_resposta":
+                skipped_unanswerable += 1
+                continue
+            dst.write(json.dumps(converter(item), ensure_ascii=False) + "\n")
 
-    print(f"{args.format}: {target}")
+    print(
+        f"{args.format}: {target} "
+        f"({skipped_unanswerable} sem_resposta items omitted: target format is answer-only)"
+    )
 
 
 if __name__ == "__main__":
