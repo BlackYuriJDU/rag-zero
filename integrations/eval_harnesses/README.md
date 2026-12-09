@@ -26,9 +26,11 @@ python integrations/eval_harnesses/convert.py \
 ```
 
 O JSONL resultante tem `input` (mensagem do usuário) e `ideal` (resposta ou ID).
-Use um eval de exact-match/includes do próprio OpenAI Evals. **Limite:** OpenAI
-Evals é centrado em resposta; ele não calcula recall@k/MRR. Para isso, use o
-runner portátil.
+Itens `sem_resposta` são omitidos porque este formato não define uma asserção de
+recusa; o conversor informa quantos foram omitidos. Use um eval de
+exact-match/includes do próprio OpenAI Evals. **Limite:** OpenAI Evals é centrado
+em resposta; ele não calcula recall@k/MRR nem recusa. Para isso, use o runner
+portátil.
 
 ## 3. lm-evaluation-harness
 
@@ -40,9 +42,11 @@ python integrations/eval_harnesses/convert.py \
 ```
 
 O `lm_eval_task.yaml` deste diretório usa `dataset_path: json` e
-`doc_to_text: "{{query}}"`. Rode com o modelo que você quer comparar. **Limite:**
-o lm-eval avalia o modelo, não o retriever do RAG Zero; a task é útil para
-comparar respostas de LLMs nas mesmas perguntas, não para medir o BM25.
+`doc_to_text: "{{query}}"`. Itens `sem_resposta` também são omitidos, porque o
+formato exportado é answer-only. Rode com o modelo que você quer comparar.
+**Limite:** o lm-eval avalia o modelo, não o retriever do RAG Zero; a task é útil
+para comparar respostas de LLMs nas mesmas perguntas, não para medir o BM25 nem
+recusas.
 
 ## 4. Avaliar o retrieval do RAG Zero contra um framework
 
