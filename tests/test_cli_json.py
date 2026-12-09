@@ -59,7 +59,6 @@ def test_status_json_reports_corpus(tmp_path) -> None:
     assert payload["chunks"] == 1
 
 
-
 def test_ask_json_lookup_does_not_claim_retrieval_mode(tmp_path) -> None:
     path = _seed(tmp_path)
     result = CliRunner().invoke(
