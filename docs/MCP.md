@@ -23,8 +23,18 @@ O extra `dense` é independente; para `mode=dense/hybrid`, instale também
 | `responder` | Pergunta em linguagem natural | texto + citações ou recusa |
 | `obter_contratacao` | Ficha por ID PNCP | campos estruturados |
 
-Todas as respostas seguem o schema JSON 1 (`schema_version: "1"`), o mesmo de
-`rag-zero ask --json`.
+Todas as ferramentas retornam `schema_version: "1"`. No contrato de busca e
+resposta, `rank` é a posição final, baseada na lista já ordenada e deduplicada,
+e começa em 1. `ranks` preserva separadamente a posição em cada retriever
+(`bm25` e/ou `dense`); não substitui o rank final.
+
+Em `responder`, `mode` é `null` quando a resposta veio de lookup por ID ou de
+uma recusa anterior à busca. Ele só informa `bm25`, `dense` ou `hybrid` se
+retrieval realmente foi executado. Uma recusa depois da busca mantém o modo usado.
+
+`obter_contratacao` retorna `schema_version: "1"` e uma projeção dos campos
+públicos da ficha; não expõe `raw`, `fingerprint` nem `coletado_em`. Quando
+o ID não existe no corpus, o retorno é `null`.
 
 ## Configuração por harness
 
