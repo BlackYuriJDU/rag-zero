@@ -76,6 +76,13 @@ class Citation:
     secao: str = "ficha"
     link: str | None = None
 
+    def to_dict(self) -> dict[str, object]:
+        return {
+            "numero_controle_pncp": self.numero_controle_pncp,
+            "secao": self.secao,
+            "link": self.link,
+        }
+
 
 @dataclass
 class Answer:
@@ -86,6 +93,24 @@ class Answer:
     confidence: float = 0.0
     latency_ms: float = 0.0
     hits: list[SearchHit] = field(default_factory=list)
+
+    def to_dict(self, *, mode: str | None = None) -> dict[str, object]:
+        """Contrato JSON estável (schema 1).
+
+        ``mode`` é passado explicitamente para o payload não afirmar um modo que
+        não foi usado (ex.: resposta por lookup de ID).
+        """
+        return {
+            "schema_version": "1",
+            "mode": mode,
+            "text": self.text,
+            "refused": self.refused,
+            "reason": self.reason,
+            "confidence": float(self.confidence),
+            "latency_ms": round(float(self.latency_ms), 3),
+            "citations": [citation.to_dict() for citation in self.citations],
+            "hits": [hit.to_dict() for hit in self.hits],
+        }
 
 
 def detect_field(question: str) -> str | None:

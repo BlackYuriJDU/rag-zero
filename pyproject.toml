@@ -36,6 +36,8 @@ dependencies = [
 [project.optional-dependencies]
 # Dense/hybrid retrieval. Optional on purpose: on this corpus BM25 wins (see README).
 dense = ["fastembed>=0.9.0"]
+# Servidor MCP (stdio) para agentes. O core continua sem depender do SDK.
+mcp = ["mcp>=1.0"]
 
 [project.urls]
 Repository = "https://github.com/BlackYuriJDU/rag-zero"
@@ -71,6 +73,10 @@ packages = ["src/rag_zero"]
 [tool.ruff]
 line-length = 100
 target-version = "py311"
+# Adaptadores opcionais para frameworks externos: não são importados pelo core
+# nem testados no CI principal; ficam fora do lint/format para não acoplar o
+# projeto às versões dessas bibliotecas.
+extend-exclude = ["integrations"]
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "UP", "B"]

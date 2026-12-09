@@ -43,6 +43,28 @@ class SearchHit:
     dense: float | None = None
     ranks: dict[str, int] = field(default_factory=dict)
 
+    def to_dict(self) -> dict[str, object]:
+        """Contrato JSON estável (schema 1) para CLI, MCP e adaptadores."""
+        return {
+            "chunk_id": self.chunk_id,
+            "numero_controle_pncp": self.numero_controle_pncp,
+            "secao": self.secao,
+            "seq": self.seq,
+            "conteudo": self.conteudo,
+            "score": float(self.score),
+            "bm25": self.bm25,
+            "dense": self.dense,
+            "ranks": dict(self.ranks),
+            "uf": self.uf,
+            "municipio": self.municipio,
+            "orgao": self.orgao,
+            "objeto": self.objeto,
+            "valor": self.valor,
+            "encerramento": self.encerramento,
+            "modalidade": self.modalidade,
+            "link": self.link,
+        }
+
 
 class EmbeddingStore:
     """Matriz de vetores em memória, invalidada quando o índice muda."""
