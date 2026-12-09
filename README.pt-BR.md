@@ -152,6 +152,20 @@ uv run pytest        # 34 testes, sem rede e sem modelo
 
 CI roda lint, format e testes em todo push (`.github/workflows/ci.yml`).
 
+## Integrações
+
+O RAG Zero foi desenhado para ser consumido:
+
+- **Agentes:** `rag-zero ask|search|status --json`; servidor MCP stdio via
+  `uv sync --extra mcp && uv run rag-zero mcp` (ver [`docs/MCP.md`](docs/MCP.md)).
+- **Frameworks:** adaptadores LlamaIndex, Haystack e LangChain em
+  `integrations/frameworks/`.
+- **Avaliação:** runner portátil (`rag-zero evals export`,
+  `rag-zero evals run-external`) e exemplos para Inspect AI, promptfoo,
+  OpenAI Evals e lm-evaluation-harness (ver [`docs/INTEGRACOES.md`](docs/INTEGRACOES.md)).
+
+O core continua sem dependências de framework; toda integração é opcional.
+
 ## Limitações (seção honesta)
 
 - **Sem PDFs de edital.** O documento indexado é a ficha do aviso (objeto, órgão,
