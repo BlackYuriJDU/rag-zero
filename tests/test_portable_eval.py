@@ -81,10 +81,11 @@ def test_evaluate_retriever_metrics() -> None:
 def test_neutral_jsonl_roundtrip(tmp_path) -> None:
     path = save_jsonl(_items(), tmp_path / "golden.jsonl")
     loaded = load_jsonl(path)
-    assert [item.id for item in loaded] == ["r1", "r2", "u1"]
+    assert [item.id for item in loaded] == ["r1", "r2", "s1", "u1"]
     assert loaded[0].fontes_esperadas[0]["numero_controle_pncp"] == "A"
     assert to_neutral(loaded[0])["query"] == "merenda"
     assert from_neutral(to_neutral(loaded[1])).pergunta == "transporte"
+    assert loaded[2].tipo == "estrutural"
 
 
 
