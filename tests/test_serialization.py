@@ -40,6 +40,7 @@ def test_answer_to_dict_contract() -> None:
         confidence=0.9,
         latency_ms=12.3456,
         hits=[_hit()],
+        retrieval_used=True,
     )
     payload = answer.to_dict(mode="bm25")
     assert payload["schema_version"] == "1"
@@ -47,6 +48,7 @@ def test_answer_to_dict_contract() -> None:
     assert payload["refused"] is False
     assert payload["latency_ms"] == 12.346
     assert payload["citations"][0]["secao"] == "ficha"
+    assert payload["hits"][0]["rank"] == 1
     assert payload["hits"][0]["ranks"] == {"bm25": 1}
     assert payload["hits"][0]["valor"] == 120000.50
 
