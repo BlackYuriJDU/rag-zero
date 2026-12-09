@@ -254,7 +254,7 @@ def search(
             "query": query,
             "mode": mode,
             "count": len(hits),
-            "hits": [hit.to_dict() for hit in hits],
+            "hits": [hit.to_dict(rank=rank) for rank, hit in enumerate(hits, start=1)],
             "corpus": db.corpus_info(conn),
         }
         typer.echo(json.dumps(payload, ensure_ascii=False, default=str))
