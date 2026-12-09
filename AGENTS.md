@@ -26,7 +26,9 @@ uv run rag-zero mcp
 - Se `refused=true`, mostre `reason` e **não** trate a recusa como resposta.
 - Nunca invente IDs, valores, datas ou órgãos.
 - `confidence` é cobertura de evidência, não probabilidade calibrada.
-- `hits` é ordenado; `rank` começa em 1.
+- `hits` é ordenado e deduplicado; `rank` é a posição final, começa em 1.
+- `ranks` guarda as posições independentes de cada retriever (`bm25`/`dense`).
+- `mode=null` em respostas de lookup ou recusas anteriores ao retrieval; só informe o modo se a busca foi executada.
 - O corpus atual é **PE, Pregão Eletrônico, janela de ~90 dias**. Perguntas fora
   desse escopo devem ser tratadas com cautela (veja `status`).
 
