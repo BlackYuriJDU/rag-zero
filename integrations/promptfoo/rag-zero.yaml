@@ -1,0 +1,30 @@
+description: Regressão do RAG Zero no promptfoo (citação e recusa)
+
+prompts:
+  - "{{query}}"
+
+providers:
+  - id: exec
+    config:
+      command: "python integrations/promptfoo/ask.py"
+
+tests:
+  - vars:
+      query: "Quais contratações de merenda escolar em Recife?"
+    assert:
+      - type: javascript
+        value: |
+          const data = JSON.parse(output);
+          return data.refused === false && data.citations.length > 0;
+      - type: javascript
+        value: |
+          const data = JSON.parse(output);
+          return data.citations.every((c) => Boolean(c.numero_controle_pncp));
+
+  - vars:
+      query: "Existe licitação para trens-bala entre Recife e Caruaru?"
+    assert:
+      - type: javascript
+        value: |
+          const data = JSON.parse(output);
+          return data.refused === true && Boolean(data.reason);
