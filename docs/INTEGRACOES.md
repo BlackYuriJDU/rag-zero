@@ -57,8 +57,12 @@ uv run rag-zero evals run-external --retriever meu_modulo:meu_retriever --k 10
 | Ragas/ARES | fora do core | faithfulness/answer relevancy (juiz LLM) |
 
 Regra: o runner Python determinístico é a **fonte de verdade** de retrieval e
-recusa. Harnesses externos são regressão/observabilidade, não definição de
-métrica.
+recusa. No runner portátil, `recall@k` e `MRR@k` principais usam apenas itens
+`retrieval`; consultas estruturais/lookup têm métricas próprias. Harnesses
+externos são regressão/observabilidade, não definição de métrica. Os conversores
+OpenAI Evals e lm-evaluation-harness omitem itens `sem_resposta`, pois seus
+formatos answer-only não têm scorer de recusa.
+
 
 ### Exportar o formato neutro
 
