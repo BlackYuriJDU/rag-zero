@@ -21,7 +21,7 @@ os modos `dense` ou `hybrid`, instale o extra, gere os embeddings e escolha o mo
 com `RAG_ZERO_MODE`:
 
 ```bash
-uv sync --extra dense
+uv sync --inexact --extra dense   # --inexact mantém o inspect-ai instalado
 uv run rag-zero index
 RAG_ZERO_MODE=hybrid uv run inspect eval integrations/inspect/rag_zero_task.py@rag_zero \
   --model mockllm/model

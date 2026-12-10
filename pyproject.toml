@@ -38,7 +38,7 @@ dependencies = [
 dense = ["fastembed>=0.9.0"]
 # Servidor MCP (stdio) para agentes. O core continua sem depender do SDK.
 # mcp 2.x removeu mcp.server.fastmcp (usado em mcp_server.py); manter <2 até migrar.
-mcp = ["mcp>=1.0,<2"]
+mcp = ["mcp>=1.2,<2"]  # FastMCP entrou no pacote mcp na 1.2
 
 [project.urls]
 Repository = "https://github.com/BlackYuriJDU/rag-zero"

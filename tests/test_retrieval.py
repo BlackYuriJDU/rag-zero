@@ -104,3 +104,15 @@ def test_search_rejects_negative_k(conn) -> None:
     except ValueError:
         return
     raise AssertionError("k negativo deveria ser recusado")
+
+
+def test_answer_rejects_zero_candidates():
+    import sqlite3
+
+    import pytest
+
+    from rag_zero.answer import answer_question
+
+    conn = sqlite3.connect(":memory:")
+    with pytest.raises(ValueError):
+        answer_question(conn, "qualquer pergunta", k=0)

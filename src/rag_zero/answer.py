@@ -181,6 +181,10 @@ def answer_question(
     store: EmbeddingStore | None = None,
     df: DocumentFrequency | None = None,
 ) -> Answer:
+    # k = 0 vale para a busca (lista vazia), mas uma resposta sem nenhum
+    # candidato informaria um modo de busca que não rodou.
+    if k < 1:
+        raise ValueError(f"k deve ser >= 1 para responder: {k}")
     started = time.perf_counter()
 
     # 1) ID explícito: lookup exato. RAG aqui só adicionaria ruído.

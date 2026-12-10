@@ -283,7 +283,7 @@ def search(
 def ask(
     question: str = typer.Argument(..., help="Pergunta em linguagem natural."),
     mode: str = typer.Option("bm25", help="bm25 (padrão, medido) | dense | hybrid."),
-    k: int = typer.Option(8, help="Candidatos recuperados."),
+    k: int = typer.Option(8, min=1, help="Candidatos recuperados."),
     db_path: str | None = typer.Option(None, help="Caminho do SQLite."),
     json_output: bool = typer.Option(False, "--json", help="Saída JSON para agentes."),
 ) -> None:
