@@ -16,12 +16,15 @@ uv run inspect eval integrations/inspect/rag_zero_task.py@rag_zero \
   --model mockllm/model
 ```
 
-O solver usa o modo padrão (BM25), que não precisa de embeddings. Para testar os
-modos `dense` ou `hybrid`, instale o extra e gere os embeddings antes:
+O solver usa o modo BM25 por padrão, que não precisa de embeddings. Para avaliar
+os modos `dense` ou `hybrid`, instale o extra, gere os embeddings e escolha o modo
+com `RAG_ZERO_MODE`:
 
 ```bash
 uv sync --extra dense
 uv run rag-zero index
+RAG_ZERO_MODE=hybrid uv run inspect eval integrations/inspect/rag_zero_task.py@rag_zero \
+  --model mockllm/model
 ```
 
 Se a CLI não estiver no PATH:

@@ -31,8 +31,9 @@ from inspect_ai.solver import Generate, TaskState, solver
 def rag_zero_solver():
     async def solve(state: TaskState, generate: Generate) -> TaskState:
         command = shlex.split(os.environ.get("RAG_ZERO_CMD", "rag-zero"))
+        mode = os.environ.get("RAG_ZERO_MODE", "bm25")
         proc = subprocess.run(
-            [*command, "ask", state.input_text, "--json"],
+            [*command, "ask", state.input_text, "--json", "--mode", mode],
             capture_output=True,
             text=True,
             encoding="utf-8",

@@ -84,6 +84,9 @@ uv run inspect eval integrations/inspect/rag_zero_task.py@rag_zero \
   --model mockllm/model
 ```
 
+O modo padrão é BM25. Use `RAG_ZERO_MODE=dense` ou `RAG_ZERO_MODE=hybrid` depois
+de `uv sync --extra dense` e `uv run rag-zero index`.
+
 ### promptfoo
 
 ```bash
