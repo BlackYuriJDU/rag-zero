@@ -2,7 +2,8 @@ task: rag_zero_pt
 dataset_path: json
 dataset_kwargs:
   data_files:
-    test: rag_zero_lm_eval.jsonl
+    # Relativo à pasta de onde o lm_eval roda: execute a partir da raiz do repositório.
+    test: integrations/eval_harnesses/rag_zero_lm_eval.jsonl
 test_split: test
 output_type: generate_until
 doc_to_text: "{{query}}"

@@ -10,11 +10,18 @@ então o modelo do Inspect (`--model mockllm/model`) não influencia o resultado
 pip install inspect-ai pyyaml
 uv sync
 uv run rag-zero ingest --uf PE --dias 90 --modalidade 6
-uv run rag-zero index
 
 # O console script rag-zero precisa estar no PATH do subprocesso.
 uv run inspect eval integrations/inspect/rag_zero_task.py@rag_zero \
   --model mockllm/model
+```
+
+O solver usa o modo padrão (BM25), que não precisa de embeddings. Para testar os
+modos `dense` ou `hybrid`, instale o extra e gere os embeddings antes:
+
+```bash
+uv sync --extra dense
+uv run rag-zero index
 ```
 
 Se a CLI não estiver no PATH:

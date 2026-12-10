@@ -37,6 +37,7 @@ def main() -> None:
         [*command, "ask", prompt, "--json"],
         capture_output=True,
         text=True,
+        encoding="utf-8",
         check=False,
     )
     if proc.returncode != 0:

@@ -198,6 +198,10 @@ def search(
     """Busca por contrato (não por chunk): um aviso aparece no máximo uma vez."""
     if mode not in {"bm25", "dense", "hybrid"}:
         raise ValueError(f"modo inválido: {mode}")
+    if k < 0:
+        raise ValueError(f"k deve ser >= 0: {k}")
+    if k == 0:
+        return []
 
     candidate_k = max(k * 5, 50)
     lexical = bm25_search(conn, query, candidate_k)

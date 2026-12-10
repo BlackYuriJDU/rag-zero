@@ -99,3 +99,28 @@ def test_answer_only_converters_reject_unanswerable_items() -> None:
         openai_evals(item)
     with pytest.raises(ValueError, match="refusal-aware"):
         lm_eval(item)
+
+
+def test_slice_named_like_a_summary_key_keeps_the_total() -> None:
+    items = [
+        GoldenItem(
+            id="a",
+            tipo="retrieval",
+            pergunta="merenda",
+            resposta_esperada="A",
+            fontes_esperadas=[{"numero_controle_pncp": "A"}],
+            subtipo="items",
+        ),
+        GoldenItem(
+            id="b",
+            tipo="retrieval",
+            pergunta="transporte",
+            resposta_esperada="B",
+            fontes_esperadas=[{"numero_controle_pncp": "B"}],
+            subtipo="verbatim",
+        ),
+    ]
+    report = evaluate_retriever(FakeRetriever({"merenda": ["A"], "transporte": ["B"]}), items, k=2)
+    assert report.counts["items"] == 2
+    assert report.by_slice["items"]["n"] == 1
+    assert report.by_slice["verbatim"]["n"] == 1

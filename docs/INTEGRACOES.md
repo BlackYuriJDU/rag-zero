@@ -49,9 +49,9 @@ uv run rag-zero evals run-external --retriever meu_modulo:meu_retriever --k 10
 | Harness | Como | O que mede |
 |---|---|---|
 | Runner nativo | `rag-zero evals run` | recall/MRR/citação/recusa do pipeline |
-| Runner portátil | `rag-zero evals run-external` | recall/MRR/recusa de qualquer retriever |
+| Runner portátil | `rag-zero evals run-external` | recall/MRR de qualquer retriever; em `sem_resposta`, conta como recusa uma lista vazia de IDs (aproximação: não lê a resposta nem o campo `refused` do produto) |
 | Inspect AI | `integrations/inspect/` | ponta a ponta (citação + recusa) |
-| promptfoo | `integrations/promptfoo/` | regressão de resposta/citação |
+| promptfoo | `integrations/promptfoo/` | checa que respostas não recusadas trazem citações com ID não vazio e que a pergunta fora do corpus é recusada; não confere o texto da resposta nem se o ID citado é o correto |
 | OpenAI Evals | `integrations/eval_harnesses/convert.py` | exact-match de resposta |
 | lm-evaluation-harness | `convert.py` + `lm_eval_task.yaml` | exact-match de LLM |
 | Ragas/ARES | fora do core | faithfulness/answer relevancy (juiz LLM) |

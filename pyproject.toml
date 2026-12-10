@@ -37,7 +37,8 @@ dependencies = [
 # Dense/hybrid retrieval. Optional on purpose: on this corpus BM25 wins (see README).
 dense = ["fastembed>=0.9.0"]
 # Servidor MCP (stdio) para agentes. O core continua sem depender do SDK.
-mcp = ["mcp>=1.0"]
+# mcp 2.x removeu mcp.server.fastmcp (usado em mcp_server.py); manter <2 até migrar.
+mcp = ["mcp>=1.0,<2"]
 
 [project.urls]
 Repository = "https://github.com/BlackYuriJDU/rag-zero"

@@ -104,7 +104,6 @@ def evaluate_retriever(
             "retrieval_items": len(retrieval_recalls),
             "structural_items": len(structural_recalls),
             "unanswerable_items": len(refusals),
-            **dict(counts),
         },
         metrics={
             f"recall@{k}": mean(retrieval_recalls),

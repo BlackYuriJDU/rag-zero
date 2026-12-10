@@ -90,3 +90,17 @@ def test_coverage_drops_for_unknown_subject(conn) -> None:
     unknown, missing = evidence_coverage("submarinos nucleares em Olinda", df)
     assert known > unknown
     assert "submarin" in missing
+
+
+def test_search_k_zero_returns_nothing(conn) -> None:
+    seed(conn)
+    assert search(conn, "merenda escolar", mode="bm25", k=0) == []
+
+
+def test_search_rejects_negative_k(conn) -> None:
+    seed(conn)
+    try:
+        search(conn, "merenda escolar", mode="bm25", k=-1)
+    except ValueError:
+        return
+    raise AssertionError("k negativo deveria ser recusado")
