@@ -142,6 +142,34 @@ def corpus_year_range(conn: sqlite3.Connection) -> tuple[int, int] | None:
     return int(row[0]), int(row[1])
 
 
+def corpus_info(conn: sqlite3.Connection) -> dict[str, object]:
+    """Resumo estável do corpus para CLI/MCP/adaptadores (sem dados sensíveis)."""
+    span = corpus_year_range(conn)
+    ufs = [
+        row[0]
+        for row in conn.execute(
+            "SELECT DISTINCT uf FROM contratacoes WHERE uf IS NOT NULL ORDER BY uf"
+        )
+    ]
+    modalidades = [
+        {"id": int(row[0]), "nome": row[1]}
+        for row in conn.execute(
+            """SELECT DISTINCT modalidade_id, modalidade_nome
+               FROM contratacoes
+               WHERE modalidade_id IS NOT NULL
+               ORDER BY modalidade_id"""
+        )
+    ]
+    return {
+        "contratacoes": count_contratacoes(conn),
+        "chunks": count_chunks(conn),
+        "sem_embedding": count_pending_embeddings(conn),
+        "anos": list(span) if span else None,
+        "ufs": ufs,
+        "modalidades": modalidades,
+    }
+
+
 def _contratacao_values(item: Contratacao, fingerprint: str) -> tuple[object, ...]:
     orgao = item.orgao_entidade
     unidade = item.unidade_orgao

@@ -16,6 +16,7 @@ from rich.text import Text
 from rag_zero import __version__, db, retrieval
 from rag_zero.answer import answer_question
 from rag_zero.chunking import format_brl
+from rag_zero.cli_integrations import register as register_integrations
 from rag_zero.config import settings
 from rag_zero.embeddings import DenseUnavailableError, FastEmbedder, index_pending
 from rag_zero.evals.golden import build_golden, load_golden, save_golden, validate_golden
@@ -39,6 +40,7 @@ app.add_typer(pncp_app, name="pncp")
 app.add_typer(evals_app, name="evals")
 
 console = Console()
+register_integrations(app, evals_app, console)
 
 
 def _open_db(db_path: str | None):
@@ -65,9 +67,16 @@ def version() -> None:
 
 
 @app.command()
-def status(db_path: str | None = typer.Option(None, help="Caminho do SQLite.")) -> None:
+def status(
+    db_path: str | None = typer.Option(None, help="Caminho do SQLite."),
+    json_output: bool = typer.Option(False, "--json", help="Saída JSON para agentes."),
+) -> None:
     """Resumo do corpus indexado."""
     conn = _open_db(db_path)
+    if json_output:
+        payload = {"schema_version": "1", **db.corpus_info(conn)}
+        typer.echo(json.dumps(payload, ensure_ascii=False, default=str))
+        return
     total = db.count_contratacoes(conn)
     chunks = db.count_chunks(conn)
     pending = db.count_pending_embeddings(conn)
@@ -232,11 +241,24 @@ def search(
     mode: str = typer.Option("bm25", help="bm25 (padrão, medido) | dense | hybrid."),
     k: int = typer.Option(10, help="Quantidade de contratações."),
     db_path: str | None = typer.Option(None, help="Caminho do SQLite."),
+    json_output: bool = typer.Option(False, "--json", help="Saída JSON para agentes."),
 ) -> None:
     """Busca contratações (sem gerar resposta)."""
     conn = _open_db(db_path)
     embedder = _make_embedder(mode in {"dense", "hybrid"})
     hits = retrieval.search(conn, query, mode=mode, k=k, embedder=embedder)
+
+    if json_output:
+        payload = {
+            "schema_version": "1",
+            "query": query,
+            "mode": mode,
+            "count": len(hits),
+            "hits": [hit.to_dict(rank=rank) for rank, hit in enumerate(hits, start=1)],
+            "corpus": db.corpus_info(conn),
+        }
+        typer.echo(json.dumps(payload, ensure_ascii=False, default=str))
+        return
 
     table = Table(title=f"{len(hits)} resultado(s) · modo {mode}")
     table.add_column("#", justify="right", style="dim")
@@ -261,13 +283,30 @@ def search(
 def ask(
     question: str = typer.Argument(..., help="Pergunta em linguagem natural."),
     mode: str = typer.Option("bm25", help="bm25 (padrão, medido) | dense | hybrid."),
-    k: int = typer.Option(8, help="Candidatos recuperados."),
+    k: int = typer.Option(
+        8, min=0, help="Candidatos recuperados (>= 1, exceto para ID explícito)."
+    ),
     db_path: str | None = typer.Option(None, help="Caminho do SQLite."),
+    json_output: bool = typer.Option(False, "--json", help="Saída JSON para agentes."),
 ) -> None:
     """Responde com evidências e citações — ou recusa."""
+    if mode not in {"bm25", "dense", "hybrid"}:
+        raise typer.BadParameter(f"modo inválido: {mode}", param_hint="--mode")
     conn = _open_db(db_path)
     embedder = _make_embedder(mode in {"dense", "hybrid"})
-    answer = answer_question(conn, question, mode=mode, k=k, embedder=embedder)
+    try:
+        answer = answer_question(conn, question, mode=mode, k=k, embedder=embedder)
+    except ValueError as exc:
+        # Só os erros de profundidade de candidatos pertencem ao --k.
+        if not str(exc).startswith("k deve ser"):
+            raise
+        raise typer.BadParameter(str(exc), param_hint="--k") from exc
+
+    if json_output:
+        payload = answer.to_dict(mode=mode)
+        payload["corpus"] = db.corpus_info(conn)
+        typer.echo(json.dumps(payload, ensure_ascii=False, default=str))
+        return
 
     style = "yellow" if answer.refused else "green"
     console.print(Text(answer.text, style=style))

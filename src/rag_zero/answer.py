@@ -76,6 +76,13 @@ class Citation:
     secao: str = "ficha"
     link: str | None = None
 
+    def to_dict(self) -> dict[str, object]:
+        return {
+            "numero_controle_pncp": self.numero_controle_pncp,
+            "secao": self.secao,
+            "link": self.link,
+        }
+
 
 @dataclass
 class Answer:
@@ -86,6 +93,25 @@ class Answer:
     confidence: float = 0.0
     latency_ms: float = 0.0
     hits: list[SearchHit] = field(default_factory=list)
+    retrieval_used: bool = False
+
+    def to_dict(self, *, mode: str | None = None) -> dict[str, object]:
+        """Contrato JSON estável (schema 1).
+
+        ``mode`` é passado explicitamente para o payload não afirmar um modo que
+        não foi usado (ex.: resposta por lookup de ID).
+        """
+        return {
+            "schema_version": "1",
+            "mode": mode if self.retrieval_used else None,
+            "text": self.text,
+            "refused": self.refused,
+            "reason": self.reason,
+            "confidence": float(self.confidence),
+            "latency_ms": round(float(self.latency_ms), 3),
+            "citations": [citation.to_dict() for citation in self.citations],
+            "hits": [hit.to_dict(rank=rank) for rank, hit in enumerate(self.hits, start=1)],
+        }
 
 
 def detect_field(question: str) -> str | None:
@@ -173,6 +199,12 @@ def answer_question(
         answer.latency_ms = (time.perf_counter() - started) * 1000
         return answer
 
+    # O lookup por ID acima não recupera candidatos, então aceita qualquer k.
+    # Daqui em diante, k = 0 vale para a busca (lista vazia), mas uma resposta
+    # sem nenhum candidato informaria um modo de busca que não rodou.
+    if k < 1:
+        raise ValueError(f"k deve ser >= 1 para responder: {k}")
+
     # 2) Escopo temporal: o corpus cobre uma janela finita de anos. Perguntar por
     #    2031 quando o corpus termina em 2026 é uma pergunta que ele não pode responder,
     #    mesmo que os substantivos existam.
@@ -218,6 +250,7 @@ def answer_question(
             reason="sem_resultados",
             confidence=coverage,
             latency_ms=(time.perf_counter() - started) * 1000,
+            retrieval_used=True,
         )
     best = hits[0]
     if mode in {"dense", "hybrid"} and best.dense is not None:
@@ -231,6 +264,7 @@ def answer_question(
                 reason="similaridade_baixa",
                 confidence=best.dense,
                 latency_ms=(time.perf_counter() - started) * 1000,
+                retrieval_used=True,
             )
 
     # 5) Resposta extrativa.
@@ -269,4 +303,5 @@ def answer_question(
         confidence=coverage,
         latency_ms=(time.perf_counter() - started) * 1000,
         hits=hits,
+        retrieval_used=True,
     )

@@ -11,6 +11,12 @@ project uses [Semantic Versioning](https://semver.org/).
 - `CONTRIBUTING.md`, `SECURITY.md`, issue and pull request templates.
 - Optional `dense` extra: `pip install "rag-zero[dense]"`.
 - CI: Python 3.11–3.13 matrix and a packaging job (build, `twine check`, clean-venv install).
+- Stable JSON output (`--json`) for `ask`, `search` and `status`.
+- MCP stdio server (`rag-zero mcp`, optional `mcp` extra) plus `AGENTS.md` and
+  `skills/rag-zero/SKILL.md`.
+- Portable evaluation: `evals export`, `evals run-external` and a neutral JSONL format.
+- Optional integrations: LlamaIndex, Haystack and LangChain adapters; Inspect AI,
+  promptfoo, OpenAI Evals and lm-evaluation-harness examples.
 
 ### Changed
 - `fastembed` is no longer a required dependency; dense and hybrid modes need the `dense`

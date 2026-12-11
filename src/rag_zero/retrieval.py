@@ -43,6 +43,35 @@ class SearchHit:
     dense: float | None = None
     ranks: dict[str, int] = field(default_factory=dict)
 
+    def to_dict(self, *, rank: int | None = None) -> dict[str, object]:
+        """Contrato JSON estável (schema 1) para CLI, MCP e adaptadores.
+
+        ``rank`` é a posição final, após deduplicação/fusão; ``ranks`` preserva
+        as posições independentes de cada retriever.
+        """
+        payload = {
+            "chunk_id": self.chunk_id,
+            "numero_controle_pncp": self.numero_controle_pncp,
+            "secao": self.secao,
+            "seq": self.seq,
+            "conteudo": self.conteudo,
+            "score": float(self.score),
+            "bm25": self.bm25,
+            "dense": self.dense,
+            "ranks": dict(self.ranks),
+            "uf": self.uf,
+            "municipio": self.municipio,
+            "orgao": self.orgao,
+            "objeto": self.objeto,
+            "valor": self.valor,
+            "encerramento": self.encerramento,
+            "modalidade": self.modalidade,
+            "link": self.link,
+        }
+        if rank is not None:
+            payload["rank"] = rank
+        return payload
+
 
 class EmbeddingStore:
     """Matriz de vetores em memória, invalidada quando o índice muda."""
@@ -169,6 +198,10 @@ def search(
     """Busca por contrato (não por chunk): um aviso aparece no máximo uma vez."""
     if mode not in {"bm25", "dense", "hybrid"}:
         raise ValueError(f"modo inválido: {mode}")
+    if k < 0:
+        raise ValueError(f"k deve ser >= 0: {k}")
+    if k == 0:
+        return []
 
     candidate_k = max(k * 5, 50)
     lexical = bm25_search(conn, query, candidate_k)

@@ -36,6 +36,9 @@ dependencies = [
 [project.optional-dependencies]
 # Dense/hybrid retrieval. Optional on purpose: on this corpus BM25 wins (see README).
 dense = ["fastembed>=0.9.0"]
+# Servidor MCP (stdio) para agentes. O core continua sem depender do SDK.
+# mcp 2.x removeu mcp.server.fastmcp (usado em mcp_server.py); manter <2 até migrar.
+mcp = ["mcp>=1.2,<2"]  # FastMCP entrou no pacote mcp na 1.2
 
 [project.urls]
 Repository = "https://github.com/BlackYuriJDU/rag-zero"
@@ -59,6 +62,7 @@ build-backend = "hatchling.build"
 include = [
     "/src",
     "/tests",
+    "/integrations",
     "/README.md",
     "/README.pt-BR.md",
     "/LICENSE",
@@ -71,6 +75,10 @@ packages = ["src/rag_zero"]
 [tool.ruff]
 line-length = 100
 target-version = "py311"
+# Adaptadores opcionais para frameworks externos: não são importados pelo core
+# nem testados no CI principal; ficam fora do lint/format para não acoplar o
+# projeto às versões dessas bibliotecas.
+extend-exclude = ["integrations"]
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "UP", "B"]

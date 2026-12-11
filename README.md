@@ -107,6 +107,20 @@ No Docker, no Postgres, no external service. The decision is recorded in
 [`docs/adr/0001-sqlite-first.md`](docs/adr/0001-sqlite-first.md), with objective migration
 triggers (>100k chunks, concurrent writes, or dense p95 >200 ms).
 
+## Integrations
+
+RAG Zero is meant to be consumed:
+
+- **Agents:** `rag-zero ask|search|status --json`; MCP stdio server via
+  `uv sync --extra mcp && uv run rag-zero mcp` (see [`docs/MCP.md`](docs/MCP.md)).
+- **Frameworks:** LlamaIndex, Haystack and LangChain adapters in
+  `integrations/frameworks/`.
+- **Evaluation:** portable runner (`rag-zero evals export`,
+  `rag-zero evals run-external`) plus Inspect AI, promptfoo, OpenAI Evals and
+  lm-evaluation-harness examples (see [`docs/INTEGRACOES.md`](docs/INTEGRACOES.md)).
+
+The core stays free of framework dependencies; every integration is optional.
+
 ## Roadmap
 
 - [x] **P0** — PNCP client (quirks documented), idempotent ingestion by fingerprint
