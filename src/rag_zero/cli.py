@@ -290,11 +290,16 @@ def ask(
     json_output: bool = typer.Option(False, "--json", help="Saída JSON para agentes."),
 ) -> None:
     """Responde com evidências e citações — ou recusa."""
+    if mode not in {"bm25", "dense", "hybrid"}:
+        raise typer.BadParameter(f"modo inválido: {mode}", param_hint="--mode")
     conn = _open_db(db_path)
     embedder = _make_embedder(mode in {"dense", "hybrid"})
     try:
         answer = answer_question(conn, question, mode=mode, k=k, embedder=embedder)
     except ValueError as exc:
+        # Só os erros de profundidade de candidatos pertencem ao --k.
+        if not str(exc).startswith("k deve ser"):
+            raise
         raise typer.BadParameter(str(exc), param_hint="--k") from exc
 
     if json_output:

@@ -8,7 +8,7 @@ então o modelo do Inspect (`--model mockllm/model`) não influencia o resultado
 
 ```bash
 pip install inspect-ai pyyaml
-uv sync
+uv sync --inexact   # --inexact mantém o inspect-ai instalado
 uv run rag-zero ingest --uf PE --dias 90 --modalidade 6
 
 # O console script rag-zero precisa estar no PATH do subprocesso.
