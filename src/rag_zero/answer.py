@@ -181,10 +181,6 @@ def answer_question(
     store: EmbeddingStore | None = None,
     df: DocumentFrequency | None = None,
 ) -> Answer:
-    # k = 0 vale para a busca (lista vazia), mas uma resposta sem nenhum
-    # candidato informaria um modo de busca que não rodou.
-    if k < 1:
-        raise ValueError(f"k deve ser >= 1 para responder: {k}")
     started = time.perf_counter()
 
     # 1) ID explícito: lookup exato. RAG aqui só adicionaria ruído.
@@ -202,6 +198,12 @@ def answer_question(
         answer = _answer_from_row(question, row)
         answer.latency_ms = (time.perf_counter() - started) * 1000
         return answer
+
+    # O lookup por ID acima não recupera candidatos, então aceita qualquer k.
+    # Daqui em diante, k = 0 vale para a busca (lista vazia), mas uma resposta
+    # sem nenhum candidato informaria um modo de busca que não rodou.
+    if k < 1:
+        raise ValueError(f"k deve ser >= 1 para responder: {k}")
 
     # 2) Escopo temporal: o corpus cobre uma janela finita de anos. Perguntar por
     #    2031 quando o corpus termina em 2026 é uma pergunta que ele não pode responder,

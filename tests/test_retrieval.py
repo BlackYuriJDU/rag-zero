@@ -116,3 +116,14 @@ def test_answer_rejects_zero_candidates():
     conn = sqlite3.connect(":memory:")
     with pytest.raises(ValueError):
         answer_question(conn, "qualquer pergunta", k=0)
+
+
+def test_answer_exact_id_ignores_candidate_depth(conn) -> None:
+    from rag_zero.answer import answer_question
+
+    seed(conn)
+    found = answer_question(conn, f"Detalhes da {ITEMS[0].numero_controle_pncp}", k=0)
+    assert not found.refused
+    missing = answer_question(conn, "Detalhes da 99999999000199-1-000009/2026", k=0)
+    assert missing.refused
+    assert missing.reason == "id_ausente_no_corpus"

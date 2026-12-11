@@ -283,14 +283,19 @@ def search(
 def ask(
     question: str = typer.Argument(..., help="Pergunta em linguagem natural."),
     mode: str = typer.Option("bm25", help="bm25 (padrão, medido) | dense | hybrid."),
-    k: int = typer.Option(8, min=1, help="Candidatos recuperados."),
+    k: int = typer.Option(
+        8, min=0, help="Candidatos recuperados (>= 1, exceto para ID explícito)."
+    ),
     db_path: str | None = typer.Option(None, help="Caminho do SQLite."),
     json_output: bool = typer.Option(False, "--json", help="Saída JSON para agentes."),
 ) -> None:
     """Responde com evidências e citações — ou recusa."""
     conn = _open_db(db_path)
     embedder = _make_embedder(mode in {"dense", "hybrid"})
-    answer = answer_question(conn, question, mode=mode, k=k, embedder=embedder)
+    try:
+        answer = answer_question(conn, question, mode=mode, k=k, embedder=embedder)
+    except ValueError as exc:
+        raise typer.BadParameter(str(exc), param_hint="--k") from exc
 
     if json_output:
         payload = answer.to_dict(mode=mode)
