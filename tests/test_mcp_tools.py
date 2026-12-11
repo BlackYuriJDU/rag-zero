@@ -81,3 +81,36 @@ def test_dense_embedder_is_reused_between_tool_calls(monkeypatch) -> None:
     assert first is second
     assert constructions == 1
     assert mcp_tools._embedder("bm25") is None
+
+
+def test_tools_refuse_a_missing_corpus_without_creating_it(tmp_path) -> None:
+    import pytest
+
+    missing = tmp_path / "missing.db"
+    with pytest.raises(ValueError, match="corpus não encontrado"):
+        mcp_tools.status_corpus(str(missing))
+    assert not missing.exists()
+
+
+def test_tools_open_the_corpus_read_only(tmp_path) -> None:
+    import sqlite3
+
+    import pytest
+
+    db_path = _seed(tmp_path)
+    conn = mcp_tools._open(db_path)
+    try:
+        with pytest.raises(sqlite3.OperationalError):
+            conn.execute("DELETE FROM contratacoes")
+    finally:
+        conn.close()
+
+
+def test_tools_cap_candidate_depth(tmp_path) -> None:
+    import pytest
+
+    db_path = _seed(tmp_path)
+    with pytest.raises(ValueError, match="k deve ser <="):
+        mcp_tools.buscar("merenda escolar", k=mcp_tools.MAX_K + 1, db_path=db_path)
+    with pytest.raises(ValueError, match="k deve ser <="):
+        mcp_tools.responder("merenda escolar", k=mcp_tools.MAX_K + 1, db_path=db_path)

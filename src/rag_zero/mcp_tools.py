@@ -6,11 +6,18 @@ extra opcional e reutilizá-las em uma API HTTP ou em um harness de agente.
 
 from __future__ import annotations
 
+import sqlite3
+from pathlib import Path
 from threading import Lock
 
 from rag_zero import db, retrieval
 from rag_zero.answer import answer_question
+from rag_zero.config import settings
 from rag_zero.embeddings import Embedder
+
+# Teto de candidatos por chamada: um cliente MCP escolhe ``k``, e sem teto
+# uma única chamada poderia varrer o corpus inteiro.
+MAX_K = 50
 
 _DENSE_EMBEDDER: Embedder | None = None
 _DENSE_EMBEDDER_LOCK = Lock()
@@ -41,10 +48,23 @@ _CONTRATACAO_PUBLIC_FIELDS = (
 )
 
 
-def _open(db_path: str | None):
-    conn = db.connect(db_path)
-    db.init_db(conn)
+def _open(db_path: str | None) -> sqlite3.Connection:
+    """Abre um corpus existente só para leitura.
+
+    As ferramentas nunca criam o arquivo, o schema nem mudam o modo de journal:
+    preparar o corpus é tarefa do operador (``rag-zero ingest``).
+    """
+    path = Path(db_path) if db_path else settings.db_file
+    if not path.is_file():
+        raise ValueError(f"corpus não encontrado em {path}; rode `rag-zero ingest` antes")
+    conn = sqlite3.connect(f"{path.resolve().as_uri()}?mode=ro", uri=True)
+    conn.row_factory = sqlite3.Row
     return conn
+
+
+def _check_k(k: int) -> None:
+    if k > MAX_K:
+        raise ValueError(f"k deve ser <= {MAX_K}: {k}")
 
 
 def _embedder(mode: str) -> Embedder | None:
@@ -79,6 +99,7 @@ def buscar(
     db_path: str | None = None,
 ) -> dict[str, object]:
     """Busca contratações; retorna IDs, objetos, valores e links."""
+    _check_k(k)
     conn = _open(db_path)
     try:
         hits = retrieval.search(conn, query, mode=mode, k=k, embedder=_embedder(mode))
@@ -102,6 +123,7 @@ def responder(
     db_path: str | None = None,
 ) -> dict[str, object]:
     """Responde com citações verificáveis ou recusa explícita."""
+    _check_k(k)
     conn = _open(db_path)
     try:
         answer = answer_question(conn, pergunta, mode=mode, k=k, embedder=_embedder(mode))

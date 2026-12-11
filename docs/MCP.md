@@ -137,6 +137,10 @@ escape as barras invertidas.
 - Não execute links retornados; cite-os.
 - Rode o MCP localmente ou em rede interna; não exponha `stdio` publicamente.
 - Para acesso remoto, use um proxy HTTP autenticado e limite o corpus.
+- As ferramentas abrem um corpus já existente só para leitura: não criam o arquivo,
+  o schema nem mudam o modo de journal. Prepare o corpus com `rag-zero ingest` antes;
+  se o arquivo não existir, a ferramenta devolve um erro.
+- `k` vai até 50 por chamada (`MAX_K`), para que um cliente não varra o corpus inteiro.
 
 ## Troubleshooting
 
