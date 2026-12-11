@@ -62,6 +62,7 @@ build-backend = "hatchling.build"
 include = [
     "/src",
     "/tests",
+    "/integrations",
     "/README.md",
     "/README.pt-BR.md",
     "/LICENSE",
